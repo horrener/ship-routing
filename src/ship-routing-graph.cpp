@@ -22,7 +22,7 @@ int main(int argc, char **argv) {
         std::cout << "Options:\n";
         std::cout << "-h, --help        Displays this help.\n";
         std::cout << "-n, --nodes       Number of nodes. (Default: 100.000)\n";
-        std::cout << "-o, --output      Output file. (Default location: /graph/.graph)\n";
+        std::cout << "-o, --output      Output file. (Default location: graph/.graph)\n";
         return 0;
     }
     const std::string &coastlinesFilename = input.getCmdOption("--coastlines-file");
@@ -53,6 +53,7 @@ int main(int argc, char **argv) {
 
     Graph g;
     NodeGenerator generator;
+    generator.setCoastlines(coastlines);
     generator.run(nodesNum, &g);
 
     NodeConnector connector(&g);

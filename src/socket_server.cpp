@@ -8,7 +8,6 @@
 
 
 namespace {
-    const std::string kGraphPath = "graph/.graph";
     const int kPortNum = 9002;
 }
 
@@ -38,12 +37,12 @@ SocketServer::~SocketServer() {
         stop();
 }
 
-void SocketServer::start() {
+void SocketServer::start(const std::string& graphPath) {
     LOG(INFO) << "Starting server...";
 
     if (_g.nodesCount() == 0)
     {
-        std::fstream fstream(kGraphPath, std::ios_base::in);
+        std::fstream fstream(graphPath, std::ios_base::in);
         _g.load(fstream);
     }
 

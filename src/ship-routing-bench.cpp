@@ -15,11 +15,16 @@ namespace {
     const std::string kGraphPath = "graph/.graph";
 }
 
+//TODO: more threadsNum probably results in greater average time; investigate
+//TODO: maybe, cpu frequency drops as more threads involved (fast tests showed that its not an issue)
+//TODO: until fix, set -j 1 to keep the results consistent
+
 void dijkstraBench(Graph* g, int runsNum, long& avgTime, int& nCurrentOverallRuns) {
     Dijkstra dijkstra(g);
 
     auto threadId = std::hash<std::thread::id>{}(std::this_thread::get_id());
-    std::srand(static_cast<unsigned>(std::time(nullptr)) ^ threadId);
+    std::size_t seed = static_cast<unsigned>(std::time(nullptr)) ^ threadId;
+    std::srand(seed);
 
     long timeSum = 0;
     for (int i = 0; i < runsNum; ++i)
@@ -122,7 +127,7 @@ int main(int argc, char **argv) {
     for (long& sum: sumsAcrossThreads)
         timeSum += sum;
 
-    std::cout << "Average time: " << timeSum / threadsNum;
+    std::cout << "Average runs time: " << timeSum / threadsNum;
 
     return 0;
 }

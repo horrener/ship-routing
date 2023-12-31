@@ -16,7 +16,7 @@ public:
     SocketServer();
     ~SocketServer();
 
-    void start();
+    void start(const std::string& graphPath);
     void stop();
 
 private:

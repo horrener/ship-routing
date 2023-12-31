@@ -10,7 +10,7 @@ void setUpLogger()
     el::Configurations defaultConf;
     defaultConf.setToDefault();
     defaultConf.set(el::Level::Global,
-                    el::ConfigurationType::Format, "%datetime{%H:%m:%s} [%level] %thread %msg");
+                    el::ConfigurationType::Format, "%datetime{%H:%m:%s} [%level] %msg");
     defaultConf.set(el::Level::Global,
                     el::ConfigurationType::ToFile, "false");
     el::Loggers::reconfigureLogger("default", defaultConf);
