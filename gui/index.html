@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<style>
+    html, body {
+        font-family: Arial, sans-serif;
+        height: 100%;
+        width: 100%;
+        position: relative;
+    }
+
+    .container {
+        display: flex;
+        height: 40px;
+    }
+
+    .left-container {
+        flex: 2;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 25px;
+    }
+
+    .center-container {
+        height: 35px;
+        flex: 3;
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        align-items: center;
+        text-align:justify;
+    }
+
+    .right-container {
+        flex: 2;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 25px;
+    }
+
+    .right-container button {
+        background-color: #04AA6D; /* Green */
+        border: none;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        height: 35px;
+    }
+
+    .right-container button:hover {
+        background: #1297fc;
+    }
+
+    .right-container input[type="number"] {
+        height: 30px;
+        border: 2px solid red;
+        border-radius: 4px;
+    }
+
+    .center-container input[type="radio"] {
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        height: 100px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+        width: 100px;
+    }
+
+    .center-container input[type="button"] {
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        height: 100px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+        width: 100px;
+    }
+
+    .custom-radio {
+        width: 100px;
+        height: 20px;
+        text-align: center;
+    }
+
+    .custom-radio input[type="radio"] {
+        opacity: 0;
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+
+    .center-container input[type="radio"]:checked + label {
+        background: #1ee60b;
+        box-shadow: none;
+    }
+
+    .center-container input[type="button"]:active + label {
+        background: #274ec2;
+        box-shadow: none;
+    }
+
+    .center-container label {
+        height: 20px;
+        border: 1px solid #333;
+        border-radius: 0.5em;
+        padding: 0.5em;
+    }
+
+    input[type="radio"]:hover + label,
+    input[type="radio"]:focus + label {
+        background: #93f08b;
+    }
+
+    input[type="button"]:hover + label {
+        background: #1297fc;
+    }
+
+    #map { height: 100%; width: 100%; position: absolute; max-height: 100%; max-width: 100% }
+</style>
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<div class="container">
+    <div class="left-container">
+        <label>Time:</label>
+        <label id="timeLbl">0</label>
+        <label>ms</label>
+    </div>
+    <div class="center-container">
+        <input type="radio" id="sourceBtn" name="group" onclick="switchCreatingNodeType(this)" value="source"/>
+        <label for="sourceBtn" class="custom-radio">Set SOURCE</label>
+        <input type="radio" id="destBtn" name="group" onclick="switchCreatingNodeType(this)" value="dest"/>
+        <label for="destBtn" class="custom-radio">Set DEST</label>
+        <input type="button" id="runBtn" onclick="requestDijkstra()"/>
+        <label for="runBtn" class="custom-radio">RUN</label>
+    </div>
+    <div class="right-container">
+        <label for="nodesNum">Number of Nodes</label>
+        <input id="nodesNum" type="number" step="1000" min="1000" max="10000000"/>
+        <button onclick="requestNodes()">Show Nodes</button>
+        <button onclick="requestGraph()">Show Graph</button>
+    </div>
+</div>
+<div id="map"></div>
+<script src="test.js"></script>
+<link rel="stylesheet" href="style.css">
+</body>
+</html>

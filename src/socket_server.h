@@ -1,0 +1,40 @@
+#ifndef SHIP_ROUTING_SOCKET_SERVER_H
+#define SHIP_ROUTING_SOCKET_SERVER_H
+
+#include <websocketpp/config/asio_no_tls.hpp>
+#include <websocketpp/server.hpp>
+
+#include "graph.h"
+#include "dijkstra.h"
+#include "node_generator.h"
+
+#include "nlohmann/json.hpp"
+
+
+class SocketServer {
+public:
+    SocketServer();
+    ~SocketServer();
+
+    void start();
+    void stop();
+
+private:
+    static std::vector<nlohmann::ordered_json> nodesToJsonObjs(const std::vector<Node*>& nodes);
+    static std::vector<nlohmann::ordered_json> edgesToJsonObjs(const std::vector<Node*>& nodes);
+    void loadCoastlines();
+
+    void onOpen(websocketpp::connection_hdl hdl);
+    void onMessage(websocketpp::connection_hdl hdl, websocketpp::server<websocketpp::config::asio>::message_ptr msg);
+
+    websocketpp::server<websocketpp::config::asio> _server;
+    std::vector<websocketpp::connection_hdl> _connections;
+
+    Graph _g;
+    Dijkstra _dijkstra;
+
+    bool _isCoastlinesLoaded = false;
+    NodeGenerator _generator;
+};
+
+#endif //SHIP_ROUTING_SOCKET_SERVER_H

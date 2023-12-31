@@ -1,0 +1,67 @@
+#include "input_parser.h"
+#include "preprocessing.h"
+#include "log.h"
+#include "graph.h"
+#include "node_generator.h"
+#include "node_connector.h"
+
+#include <iostream>
+
+
+namespace {
+    const std::string kGraphPath = "graph/.graph";
+}
+
+
+int main(int argc, char **argv) {
+    setUpLogger();
+
+    InputParser input(argc, argv);
+    if (input.cmdOptionExists("-h") || input.cmdOptionExists("--help")){
+        std::cout << "Usage: ./ship-routing-graph --coastlines-file file_path [options]\n\n";
+        std::cout << "Options:\n";
+        std::cout << "-h, --help        Displays this help.\n";
+        std::cout << "-n, --nodes       Number of nodes. (Default: 100.000)\n";
+        std::cout << "-o, --output      Output file. (Default location: /graph/.graph)\n";
+        return 0;
+    }
+    const std::string &coastlinesFilename = input.getCmdOption("--coastlines-file");
+    if (coastlinesFilename.empty()){
+        std::cout << "No path provided to coastlines file.\n";
+        return 1;
+    }
+
+    std::string outputFilename;
+    const std::string& outputFilenameCmd = input.getCmdOption("--output");
+    if (outputFilename.empty())
+        outputFilename = input.getCmdOption("-o");
+    else
+        outputFilename = outputFilenameCmd;
+
+    int nodesNum = 100000;
+    if (input.cmdOptionExists("-n"))
+        nodesNum = std::stoi(input.getCmdOption("-n"));
+    if (input.cmdOptionExists("--nodes"))
+        nodesNum = std::stoi(input.getCmdOption("--nodes"));
+    if (nodesNum < 0) {
+        std::cout << "The provided number of nodes is negative.\n";
+        return 1;
+    }
+
+    preprocessing::Coastlines coastlines;
+    preprocessing::load_coastlines(coastlines, coastlinesFilename);
+
+    Graph g;
+    NodeGenerator generator;
+    generator.run(nodesNum, &g);
+
+    NodeConnector connector(&g);
+    connector.run();
+
+    if (outputFilename.empty())
+        outputFilename = kGraphPath;
+    std::ofstream ofstream(outputFilename);
+    g.save(ofstream);
+
+    return 0;
+}
