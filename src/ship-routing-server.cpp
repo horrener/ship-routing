@@ -8,7 +8,7 @@ int main(int argc, char **argv) {
 
     InputParser input(argc, argv);
     if (input.cmdOptionExists("-h") || input.cmdOptionExists("--help")){
-        std::cout << "Usage: ./ship-routing-server --graph-file file_path [options]\n\n";
+        std::cout << "Usage: ./ship-routing-server --graph-file file_path --coastlines-file file_path [options]\n\n";
         std::cout << "Options:\n";
         std::cout << "-h, --help        Displays this help.\n";
         return 0;
@@ -18,7 +18,12 @@ int main(int argc, char **argv) {
         std::cout << "No path provided to graph file.\n";
         return 1;
     }
+    const std::string &coastlinesFilename = input.getCmdOption("--coastlines-file");
+    if (coastlinesFilename.empty()){
+        std::cout << "No path provided to coastlines file.\n";
+        return 1;
+    }
 
     SocketServer server;
-    server.start(graphFilename);
+    server.start(graphFilename, coastlinesFilename);
 }

@@ -16,7 +16,7 @@ public:
     SocketServer();
     ~SocketServer();
 
-    void start(const std::string& graphPath);
+    void start(const std::string& graphPath, const std::string& coastlinesPath);
     void stop();
 
 private:
@@ -35,6 +35,8 @@ private:
 
     bool _isCoastlinesLoaded = false;
     NodeGenerator _generator;
+
+    std::string _coastlinesPath;
 };
 
 #endif //SHIP_ROUTING_SOCKET_SERVER_H

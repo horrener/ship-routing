@@ -37,8 +37,10 @@ SocketServer::~SocketServer() {
         stop();
 }
 
-void SocketServer::start(const std::string& graphPath) {
+void SocketServer::start(const std::string& graphPath, const std::string& coastlinesPath) {
     LOG(INFO) << "Starting server...";
+
+    _coastlinesPath = coastlinesPath;
 
     if (_g.nodesCount() == 0)
     {
@@ -175,7 +177,7 @@ void SocketServer::loadCoastlines() {
     if (!_isCoastlinesLoaded)
     {
         preprocessing::Coastlines coastlines;
-        preprocessing::load_coastlines(coastlines);
+        preprocessing::load_coastlines(coastlines, _coastlinesPath);
         _generator.setCoastlines(coastlines);
         _isCoastlinesLoaded = true;
     }
