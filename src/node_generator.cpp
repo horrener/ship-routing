@@ -30,7 +30,7 @@ void ColumnGrid::insert(const Coastline &coastline) {
         int endPointSegmentNum = getLonSegmentNum(nextIt->lon);
 
         Point source{*it}, dest{*nextIt};
-        Edge edge{source, dest};
+        PrepEdge edge{source, dest};
 
         if (startPointSegmentNum != endPointSegmentNum)
         {
@@ -47,7 +47,7 @@ void ColumnGrid::insert(const Coastline &coastline) {
     }
 }
 
-void ColumnGrid::addEdgeToMap(int segmentIndex, const Edge &edge, std::vector<bool> &isCoastlineAddedToSegment) {
+void ColumnGrid::addEdgeToMap(int segmentIndex, const PrepEdge &edge, std::vector<bool> &isCoastlineAddedToSegment) {
     if (!isCoastlineAddedToSegment[segmentIndex])
     {
         isCoastlineAddedToSegment[segmentIndex] = true;
@@ -73,12 +73,14 @@ void NodeGenerator::setCoastlines(const Coastlines &coastlines) {
         _grid.insert(coastline);
 }
 
-void NodeGenerator::run(int nodesNum, Graph* g) {
+std::vector<Node> NodeGenerator::run(int nodesNum) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
 
     LOG(INFO) << "Node generation has started.";
+
+    std::vector<Node> nodes;
     int nGenerated = 0;
-    while (g->nodesCount() < nodesNum)
+    while (nGenerated < nodesNum)
     {
         Point point = getRandomPoint();
 
@@ -86,11 +88,12 @@ void NodeGenerator::run(int nodesNum, Graph* g) {
             ++nGenerated;
             if (nGenerated % 1000000 == 0)
                 LOG(INFO) << "Generated " << nGenerated << " nodes.";
-            g->addNode(point.lat, point.lon);
+            nodes.push_back({static_cast<NodeId>(nodes.size()), point.lon, point.lat});
         }
     }
 
     LOG(INFO) << "Node generation has finished.";
+    return nodes;
 }
 
 Point NodeGenerator::getRandomPoint() {
@@ -111,7 +114,7 @@ Point NodeGenerator::getRandomPoint() {
     return {latitude, longitude};
 }
 
-bool NodeGenerator::rayIntersectsEdge(const Point &p, const Edge &edge) {
+bool NodeGenerator::rayIntersectsEdge(const Point &p, const PrepEdge &edge) {
     if (edge.dest.lon == p.lon && edge.source.lon == p.lon)
         return false;
 

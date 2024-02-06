@@ -3,22 +3,19 @@
 
 #include <vector>
 #include <queue>
-
-
-class Graph;
-class Node;
+#include "graph.h"
 
 
 class Dijkstra {
 
     struct HeapElement {
-        double distance;
-        Node* node;
-        Node* prev;
+        unsigned int distance;
+        NodeId node;
+        NodeId prev;
     };
 
     struct CompareHeapElement {
-        bool operator()(const HeapElement& left,const HeapElement& right) {
+        bool operator()(const HeapElement& left, const HeapElement& right) {
             return left.distance > right.distance;
         }
     };
@@ -26,7 +23,7 @@ class Dijkstra {
 public:
     explicit Dijkstra(Graph* g);
 
-    std::vector<int> run(int sourceId, int destId, long& time, bool doLogging = true);
+    std::vector<int> run(NodeId source, NodeId dest, long& time, bool doLogging = true);
 private:
     void reset();
 
@@ -34,8 +31,12 @@ private:
     void clearPQ(std::priority_queue<T, S, C>& q);
 
     Graph* _g = nullptr;
-    std::vector<double> _dist;
-    std::vector<Node*> _prev;
+    std::vector<unsigned int> _dist;
+    std::vector<NodeId> _prev;
+
+    std::vector<NodeId> _edgeFrom;
+    std::vector<NodeId> _edgeTo;
+    std::vector<unsigned int> _edgeDist;
 
     std::priority_queue<HeapElement, std::vector<HeapElement>, CompareHeapElement> _heap;
 };

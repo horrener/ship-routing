@@ -3,9 +3,8 @@
 
 #include <vector>
 
-class Graph;
-class Node;
-
+struct Node;
+struct Edge;
 
 class SimpleGrid {
     enum class Pole {
@@ -16,19 +15,19 @@ class SimpleGrid {
 public:
     SimpleGrid();
 
-    void insert(Node* node);
-    std::vector<Node*> getSurroundingNodes(Node* node) const;
+    void insert(const Node& node);
+    [[nodiscard]] std::vector<Node> getSurroundingNodes(const Node& node) const;
 
 private:
-    void getSurroundingNodesInCap(std::vector<Node*>& surroundingNodes, Node* node, Pole pole) const;
-    void getSurroundingNodesInGrid(std::vector<Node*>& surroundingNodes, Node* node) const;
+    void getSurroundingNodesInCap(std::vector<Node>& surroundingNodes, const Node& node, Pole pole) const;
+    void getSurroundingNodesInGrid(std::vector<Node>& surroundingNodes, const Node& node) const;
 
-    [[nodiscard]] int getLonSegmentNum(Node* node) const;
-    [[nodiscard]] int getLatSegmentNum(Node* node) const;
+    [[nodiscard]] int getLonSegmentNum(const Node& node) const;
+    [[nodiscard]] int getLatSegmentNum(const Node& node) const;
 
-    std::vector<std::vector<std::vector<Node*>>> _nodes;
-    std::vector<Node*> _northCapNodes;
-    std::vector<Node*> _southCapNodes;
+    std::vector<std::vector<std::vector<Node>>> _nodes;
+    std::vector<Node> _northCapNodes;
+    std::vector<Node> _southCapNodes;
     int _gridStartLat = 85, _gridEndLat = -85;
     double _kLonSegmentSize = 0.5;
     double _kLatSegmentSize = 0.5;
@@ -39,11 +38,8 @@ private:
 
 class NodeConnector {
 public:
-    explicit NodeConnector(Graph* g);
-    void run();
-
-private:
-    Graph* _g = nullptr;
+    NodeConnector() = default;
+    std::vector<Edge> run(const std::vector<Node>& nodes);
 };
 
 #endif //SHIP_ROUTING_NODE_CONNECTOR_H

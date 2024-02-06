@@ -51,13 +51,13 @@ int main(int argc, char **argv) {
     preprocessing::Coastlines coastlines;
     preprocessing::load_coastlines(coastlines, coastlinesFilename);
 
-    Graph g;
     NodeGenerator generator;
     generator.setCoastlines(coastlines);
-    generator.run(nodesNum, &g);
+    const auto nodes = generator.run(nodesNum);
 
-    NodeConnector connector(&g);
-    connector.run();
+    NodeConnector connector;
+    const auto edges = connector.run(nodes);
+    Graph g(nodes, edges);
 
     if (outputFilename.empty())
         outputFilename = kGraphPath;

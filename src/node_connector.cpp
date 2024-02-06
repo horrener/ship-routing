@@ -2,8 +2,8 @@
 #include "graph.h"
 
 #include <cmath>
-#include <iostream>
 #include <algorithm>
+#include <optional>
 
 #include "easyloggingpp/easylogging++.h"
 
@@ -12,15 +12,15 @@ SimpleGrid::SimpleGrid() {
     _nLonSegments = std::ceil(360.0 / _kLonSegmentSize);
     _nLatSegments = std::ceil((_gridStartLat - _gridEndLat) / _kLatSegmentSize);
     _nodes.resize(_nLatSegments,
-                  std::vector<std::vector<Node*>>(_nLonSegments, std::vector<Node*>()));
+                  std::vector<std::vector<Node>>(_nLonSegments, std::vector<Node>()));
 }
 
-void SimpleGrid::insert(Node *node) {
-    if (node->lat() > _gridStartLat)
+void SimpleGrid::insert(const Node& node) {
+    if (node.lat > _gridStartLat)
     {
         _northCapNodes.push_back(node);
     }
-    else if (node->lat() < _gridEndLat)
+    else if (node.lat < _gridEndLat)
     {
         _southCapNodes.push_back(node);
     }
@@ -33,14 +33,14 @@ void SimpleGrid::insert(Node *node) {
     }
 }
 
-std::vector<Node *> SimpleGrid::getSurroundingNodes(Node *node) const {
-    std::vector<Node*> surroundingNodes;
+std::vector<Node> SimpleGrid::getSurroundingNodes(const Node& node) const {
+    std::vector<Node> surroundingNodes;
 
-    if (node->lat() > _gridStartLat)
+    if (node.lat > _gridStartLat)
     {
         getSurroundingNodesInCap(surroundingNodes, node, Pole::North);
     }
-    else if (node->lat() < _gridEndLat)
+    else if (node.lat < _gridEndLat)
     {
         getSurroundingNodesInCap(surroundingNodes, node, Pole::South);
     }
@@ -49,28 +49,30 @@ std::vector<Node *> SimpleGrid::getSurroundingNodes(Node *node) const {
         getSurroundingNodesInGrid(surroundingNodes, node);
     }
 
-    surroundingNodes.erase(std::remove(surroundingNodes.begin(), surroundingNodes.end(), node),
-                           surroundingNodes.end());
+    surroundingNodes.erase(
+            std::remove_if(surroundingNodes.begin(), surroundingNodes.end(),
+                           [&](const Node& node_) { return node_.id == node.id; }),
+            surroundingNodes.end());
 
     return surroundingNodes;
 }
 
-int SimpleGrid::getLonSegmentNum(Node* node) const {
-    int lonSegmentNum = std::floor((node->lon() - (-180)) / _kLonSegmentSize);
+int SimpleGrid::getLonSegmentNum(const Node& node) const {
+    int lonSegmentNum = std::floor((node.lon - (-180)) / _kLonSegmentSize);
     if (lonSegmentNum == _nLonSegments)
         --lonSegmentNum;
     return lonSegmentNum;
 }
 
-int SimpleGrid::getLatSegmentNum(Node* node) const {
-    int latSegmentNum = std::floor((_gridStartLat - node->lat()) / _kLatSegmentSize);
+int SimpleGrid::getLatSegmentNum(const Node& node) const {
+    int latSegmentNum = std::floor((_gridStartLat - node.lat) / _kLatSegmentSize);
     if (latSegmentNum == _nLatSegments)
         --latSegmentNum;
     return latSegmentNum;
 }
 
-void SimpleGrid::getSurroundingNodesInCap(std::vector<Node *> &surroundingNodes,
-                                          Node* node, SimpleGrid::Pole pole) const {
+void SimpleGrid::getSurroundingNodesInCap(std::vector<Node> &surroundingNodes,
+                                          const Node& node, SimpleGrid::Pole pole) const {
     int lonSegmentNum = getLonSegmentNum(node);
 
     if (pole == Pole::North)
@@ -108,13 +110,13 @@ void SimpleGrid::getSurroundingNodesInCap(std::vector<Node *> &surroundingNodes,
     }
 }
 
-void SimpleGrid::getSurroundingNodesInGrid(std::vector<Node *> &surroundingNodes, Node* node) const {
+void SimpleGrid::getSurroundingNodesInGrid(std::vector<Node> &surroundingNodes, const Node& node) const {
     int lonSegmentNum = getLonSegmentNum(node);
     int latSegmentNum = getLatSegmentNum(node);
 
     int lonRadius;
     int latRadius = 1;
-    double lat = std::abs(node->lat());
+    double lat = std::abs(node.lat);
     if (lat < 45)
         lonRadius = 1;
     else if (lat < 65)
@@ -182,93 +184,92 @@ void SimpleGrid::getSurroundingNodesInGrid(std::vector<Node *> &surroundingNodes
     }
 }
 
-NodeConnector::NodeConnector(Graph *g) : _g(g) { }
-
-void NodeConnector::run() {
+std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
     LOG(INFO) << "Node connection has started.";
 
     SimpleGrid grid;
+    std::vector<Edge> edges;
 
     LOG(INFO) << "Preprocessing...";
-    const auto nodes = _g->nodes();
-    for (auto* node: nodes)
+
+    for (auto& node: nodes)
         grid.insert(node);
 
-    auto addDest = [](Node* source, Node* dest, double distance) {
-        source->addDestination(dest, distance);
-        dest->addDestination(source, distance);
+    auto addDest = [&edges](NodeId source, NodeId dest, unsigned int distance) {
+        edges.push_back({static_cast<EdgeId>(edges.size()), source, dest, distance});
     };
 
-    int r = 6371; // km
+    int r = 6371000; // m
     int nProcessed = 0;
-    for (auto* node: nodes)
+    for (auto& node: nodes)
     {
         ++nProcessed;
         if (nProcessed % 500000 == 0)
             LOG(INFO) << "Connected " << nProcessed << " nodes.";
 
-        double southWestMinDist = INFINITY;
-        double southEastMinDist = INFINITY;
-        double northWestMinDist = INFINITY;
-        double northEastMinDist = INFINITY;
+        int southWestMinDist = INFINITY;
+        int southEastMinDist = INFINITY;
+        int northWestMinDist = INFINITY;
+        int northEastMinDist = INFINITY;
 
-        Node* southWest = nullptr;
-        Node* southEast = nullptr;
-        Node* northWest = nullptr;
-        Node* northEast = nullptr;
+        std::optional<NodeId> southWest;
+        std::optional<NodeId> southEast;
+        std::optional<NodeId> northWest;
+        std::optional<NodeId> northEast;
 
-        double latitude1 = node->lat() * M_PI / 180.0;
-        double longitude1 = node->lon() * M_PI / 180.0;
+        double latitude1 = node.lat * M_PI / 180.0;
+        double longitude1 = node.lon * M_PI / 180.0;
 
         const auto surroundingNodes = grid.getSurroundingNodes(node);
-        for (auto* candidateNeighbourNode: surroundingNodes)
+        for (auto& candidateNeighbourNode: surroundingNodes)
         {
-            double latitude2 = candidateNeighbourNode->lat() * M_PI / 180.0;
-            double longitude2 = candidateNeighbourNode->lon() * M_PI / 180.0;
+            double latitude2 = candidateNeighbourNode.lat * M_PI / 180.0;
+            double longitude2 = candidateNeighbourNode.lon * M_PI / 180.0;
             double lonDifference = std::abs(longitude1 - longitude2);
 
-            double d = 2 * r * std::asin(std::sqrt(
+            int d = 2 * r * std::asin(std::sqrt(
                     std::pow(std::sin((latitude2 - latitude1) / 2), 2) +
                     std::cos(latitude1) * std::cos(latitude2) * std::pow(std::sin((longitude2 - longitude1) / 2), 2)
             ));
 
-            if (d > 30)
+            if (d > 30000)
                 continue;
 
             if (((longitude2 < longitude1 && lonDifference < 2) || (lonDifference > 5.5 && longitude1 < -2.8 && longitude2 > longitude1))
                 && latitude2 < latitude1 && d < southWestMinDist) {
                 southWestMinDist = d;
-                southWest = candidateNeighbourNode;
+                southWest = candidateNeighbourNode.id;
             }
 
             if (((longitude2 < longitude1 && lonDifference < 2) || (lonDifference > 5.5 && longitude1 < -2.8 && longitude2 > longitude1))
                 && latitude2 > latitude1 && d < northWestMinDist) {
                 northWestMinDist = d;
-                northWest = candidateNeighbourNode;
+                northWest = candidateNeighbourNode.id;
             }
 
             if (((longitude2 > longitude1 && lonDifference < 2) || (lonDifference > 5.5 && longitude1 > 2.8 && longitude2 < longitude1))
                 && latitude2 > latitude1 && d < northEastMinDist) {
                 northEastMinDist = d;
-                northEast = candidateNeighbourNode;
+                northEast = candidateNeighbourNode.id;
             }
 
             if (((longitude2 > longitude1 && lonDifference < 2) || (lonDifference > 5.5 && longitude1 > 2.8 && longitude2 < longitude1))
                 && latitude2 < latitude1 && d < southEastMinDist) {
                 southEastMinDist = d;
-                southEast = candidateNeighbourNode;
+                southEast = candidateNeighbourNode.id;
             }
         }
 
-        if (southWest != nullptr)
-            addDest(node, southWest, southWestMinDist);
-        if (southEast != nullptr)
-            addDest(node, southEast, southEastMinDist);
-        if (northWest != nullptr)
-            addDest(node, northWest, northWestMinDist);
-        if (northEast != nullptr)
-            addDest(node, northEast, northEastMinDist);
+        if (southWest.has_value())
+            addDest(node.id, southWest.value(), southWestMinDist);
+        if (southEast.has_value())
+            addDest(node.id, southEast.value(), southEastMinDist);
+        if (northWest.has_value())
+            addDest(node.id, northWest.value(), northWestMinDist);
+        if (northEast.has_value())
+            addDest(node.id, northEast.value(), northEastMinDist);
     }
 
     LOG(INFO) << "Node connection has finished.";
+    return edges;
 }

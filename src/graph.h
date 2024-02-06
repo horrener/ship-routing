@@ -7,50 +7,47 @@
 #include <fstream>
 
 
-class Node {
-public:
-    Node(int id, double lat, double lon) : _id(id), _lat(lat), _lon(lon) {}
+using NodeId = unsigned int;
+using EdgeId = unsigned int;
 
-    [[nodiscard]] double lat() const { return _lat; }
-    [[nodiscard]] double lon() const { return _lon; }
-    [[nodiscard]] int id() const { return _id; }
+struct Node {
+    NodeId id;
+    double lon;
+    double lat;
+};
 
-    void addDestination(Node* dest, double distance) {
-        if (_destinations.find(dest) != _destinations.end()) {
-            return;
-        }
-
-        _destinations[dest] = distance;
-    }
-    [[nodiscard]] std::unordered_map<Node*, double> destinations() const { return _destinations; }
-
-private:
-    double _lat, _lon;
-    int _id;
-    std::unordered_map<Node*, double> _destinations;
+struct Edge {
+    EdgeId id;
+    NodeId from;
+    NodeId to;
+    unsigned int dist;
 };
 
 
 class Graph {
 public:
+    Graph(const std::vector<Node>& nodes, const std::vector<Edge>& edges);
     Graph() = default;
-    ~Graph();
 
-    [[nodiscard]] std::vector<Node*> nodes() const;
+    [[nodiscard]] std::vector<Node> nodes() const;
+    [[nodiscard]] std::vector<Edge> edges() const;
+    [[nodiscard]] std::vector<EdgeId> offset() const;
 
-    void addNode(double lat, double lon);
-    [[nodiscard]] Node* at(int id) const;
+    [[nodiscard]] EdgeId outgoingEdgesStartIndex(NodeId node) const;
+    [[nodiscard]] EdgeId outgoingEdgesEndIndex(NodeId node) const;
 
     [[nodiscard]] int nodesCount() const;
 
     void save(std::ofstream& stream) const;
     void load(std::fstream& stream);
 
-    void clear();
-
 private:
-    std::vector<Node*> _nodes;
+    void clear();
+    void setData(const std::vector<Node>& nodes, const std::vector<Edge>& edges);
 
+    std::vector<Node> _nodes;
+    std::vector<Edge> _edges;
+    std::vector<EdgeId> _offset;
 };
 
 #endif //SHIP_ROUTING_GRAPH_H

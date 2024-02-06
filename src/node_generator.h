@@ -6,15 +6,15 @@
 
 #include "preprocessing.h"
 
-class Graph;
 
+struct Node;
 
-struct Edge {
+struct PrepEdge {
     preprocessing::Point source;
     preprocessing::Point dest;
 };
 
-using Edges = std::vector<Edge>;
+using Edges = std::vector<PrepEdge>;
 using CoastlineEdges = std::vector<Edges>;
 
 class ColumnGrid {
@@ -26,7 +26,7 @@ public:
     [[nodiscard]] CoastlineEdges getCoastlineEdges(double lon) const;
 
 private:
-    void addEdgeToMap(int segmentIndex, const Edge& edge,
+    void addEdgeToMap(int segmentIndex, const PrepEdge& edge,
                       std::vector<bool>& isCoastlineAddedToSegment);
     [[nodiscard]] int getLonSegmentNum(double lon) const;
 
@@ -40,10 +40,10 @@ public:
     NodeGenerator() = default;
 
     void setCoastlines(const preprocessing::Coastlines& coastlines);
-    void run(int nodesNum, Graph* g);
+    std::vector<Node> run(int nodesNum);
 
 private:
-    [[nodiscard]] static bool rayIntersectsEdge(const preprocessing::Point& point, const Edge& edge);
+    [[nodiscard]] static bool rayIntersectsEdge(const preprocessing::Point& point, const PrepEdge& edge);
     static bool pointLiesWithinCoastline(const preprocessing::Point& point, const CoastlineEdges& coastlineEdges);
     static preprocessing::Point getRandomPoint();
 

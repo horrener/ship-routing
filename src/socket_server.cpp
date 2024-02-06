@@ -1,6 +1,7 @@
 #include "socket_server.h"
 #include "preprocessing.h"
 #include "node_connector.h"
+#include "dijkstra.h"
 
 #include "easyloggingpp/easylogging++.h"
 
@@ -11,7 +12,7 @@ namespace {
     const int kPortNum = 9002;
 }
 
-SocketServer::SocketServer() : _dijkstra(&_g) {
+SocketServer::SocketServer() {
     _server.init_asio();
     _server.clear_access_channels(
             websocketpp::log::alevel::frame_header
@@ -108,16 +109,17 @@ void SocketServer::onMessage(websocketpp::connection_hdl hdl,
 
             loadCoastlines();
 
-            Graph g;
-            _generator.run(nodesNum, &g);
+            const auto nodes = _generator.run(nodesNum);
 
-            NodeConnector connector(&g);
-            connector.run();
+            NodeConnector connector;
+            const auto edges = connector.run(nodes);
+
+            Graph g(nodes, edges);
 
             json responseObj;
             responseObj["type"] = "graph";
             responseObj["nodes"] = nodesToJsonObjs(g.nodes());
-            responseObj["edges"] = edgesToJsonObjs(g.nodes());
+            responseObj["edges"] = edgesToJsonObjs(g.edges());
 
             _server.send(hdl, responseObj.dump(), msg->get_opcode());
             LOG(INFO) << "Sent generated graph.";
@@ -139,8 +141,9 @@ void SocketServer::onMessage(websocketpp::connection_hdl hdl,
             int destId = messageObj["destId"].get<int>();
             LOG(INFO) << "Received a request to find path between nodes " << sourceId << " and " << destId;
 
+            Dijkstra dijkstra(&_g);
             long time;
-            const auto path = _dijkstra.run(sourceId, destId, time);
+            const auto path = dijkstra.run(sourceId, destId, time);
 
             json responseObj;
             responseObj["type"] = "path";
@@ -157,8 +160,8 @@ void SocketServer::onMessage(websocketpp::connection_hdl hdl,
 
             loadCoastlines();
 
-            Graph g;
-            _generator.run(nodesNum, &g);
+            const auto nodes = _generator.run(nodesNum);
+            Graph g(nodes, {});
 
             json responseObj;
             responseObj["type"] = "nodes";
@@ -183,38 +186,29 @@ void SocketServer::loadCoastlines() {
     }
 }
 
-std::vector<nlohmann::ordered_json> SocketServer::nodesToJsonObjs(const std::vector<Node *> &nodes) {
+std::vector<nlohmann::ordered_json> SocketServer::nodesToJsonObjs(const std::vector<Node> &nodes) {
     using json = nlohmann::ordered_json;
     std::vector<json> nodeObjs;
-    for (const auto* node: nodes)
+    for (auto& node: nodes)
     {
         json nodeObj;
-        nodeObj["id"] = node->id();
-        nodeObj["lat"] = node->lat();
-        nodeObj["lon"] = node->lon();
+        nodeObj["id"] = node.id;
+        nodeObj["lat"] = node.lat;
+        nodeObj["lon"] = node.lon;
         nodeObjs.push_back(nodeObj);
     }
     return nodeObjs;
 }
 
-std::vector<nlohmann::ordered_json> SocketServer::edgesToJsonObjs(const std::vector<Node *> &nodes) {
+std::vector<nlohmann::ordered_json> SocketServer::edgesToJsonObjs(const std::vector<Edge> &edges) {
     using json = nlohmann::ordered_json;
     std::vector<json> edgeObjs;
-    for (const auto* node: nodes)
+    for (auto& edge: edges)
     {
         json edgeObj;
-        edgeObj["sourceId"] = node->id();
-
-        std::vector<json> destObjs;
-        const auto destinations = node->destinations();
-        for (const auto& [dest, distance] : destinations) {
-            json destObj;
-            destObj["destId"] = dest->id();
-            destObj["distance"] = distance;
-            destObjs.push_back(destObj);
-        }
-
-        edgeObj["destinations"] = destObjs;
+        edgeObj["sourceId"] = edge.from;
+        edgeObj["destId"] = edge.to;
+        edgeObj["distance"] = edge.dist;
 
         edgeObjs.push_back(edgeObj);
     }

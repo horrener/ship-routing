@@ -171,22 +171,20 @@ socket.onmessage = function(event) {
                 addPointToMap(latlng);
             }
 
+            /*const consideredNodesSource = new Map();
+            const consideredNodesDest = new Map();*/
             const consideredNodes = new Map();
             const edges = jsonObj["edges"];
             for (let i = 0; i < edges.length; i++) {
                 const sourceId = edges[i]["sourceId"];
+                const destId = edges[i]["destId"];
+                const distance = edges[i]["distance"];
 
-                const destinations = edges[i]["destinations"];
-                for (let j = 0; j < destinations.length; j++) {
-                    const destId = destinations[j]["destId"];
-                    const distance = destinations[j]["distance"];
-
-                    if (!consideredNodes.has(destId)) {
-                        L.polyline([nodesMapTmp.get(sourceId), nodesMapTmp.get(destId)], {color: 'red'}).addTo(layerGroup);
-                    }
+                if (!consideredNodes.has({destId, sourceId})) {
+                    L.polyline([nodesMapTmp.get(sourceId), nodesMapTmp.get(destId)], {color: 'red'}).addTo(layerGroup);
                 }
 
-                consideredNodes[sourceId] = true;
+                consideredNodes[{sourceId, destId}] = true;
             }
         } else if (jsonObj["type"] === "path") {
             const nodeIds = jsonObj["path"];

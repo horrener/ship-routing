@@ -5,7 +5,6 @@
 #include <websocketpp/server.hpp>
 
 #include "graph.h"
-#include "dijkstra.h"
 #include "node_generator.h"
 
 #include "nlohmann/json.hpp"
@@ -20,8 +19,8 @@ public:
     void stop();
 
 private:
-    static std::vector<nlohmann::ordered_json> nodesToJsonObjs(const std::vector<Node*>& nodes);
-    static std::vector<nlohmann::ordered_json> edgesToJsonObjs(const std::vector<Node*>& nodes);
+    static std::vector<nlohmann::ordered_json> nodesToJsonObjs(const std::vector<Node>& nodes);
+    static std::vector<nlohmann::ordered_json> edgesToJsonObjs(const std::vector<Edge>& edges);
     void loadCoastlines();
 
     void onOpen(websocketpp::connection_hdl hdl);
@@ -31,7 +30,6 @@ private:
     std::vector<websocketpp::connection_hdl> _connections;
 
     Graph _g;
-    Dijkstra _dijkstra;
 
     bool _isCoastlinesLoaded = false;
     NodeGenerator _generator;
