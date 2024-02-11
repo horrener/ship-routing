@@ -44,6 +44,10 @@ int Graph::nodesCount() const {
     return _nodes.size();
 }
 
+int Graph::edgesCount() const {
+    return _edges.size();
+}
+
 EdgeId Graph::outgoingEdgesStartIndex(NodeId node) const {
     return _offset[node];
 }

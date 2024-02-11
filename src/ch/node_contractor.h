@@ -1,0 +1,8 @@
+//
+// Created by artyr on 2/9/2024.
+//
+
+#ifndef SHIP_ROUTING_NODE_CONTRACTOR_H
+#define SHIP_ROUTING_NODE_CONTRACTOR_H
+
+#endif //SHIP_ROUTING_NODE_CONTRACTOR_H

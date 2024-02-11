@@ -19,7 +19,7 @@ set(SRC_FILES src/graph.cpp
         3rd-party/easyloggingpp/easylogging++.cc
         src/log.h
         src/node_generator.cpp
-        src/preprocessing.cpp
+        src/data_processing.cpp
         src/input_parser.cpp
 )
 
@@ -35,3 +35,13 @@ target_link_libraries(${PROJECT_NAME}-graph ${OSMIUM_PBF_LIBRARIES})
 
 add_executable(${PROJECT_NAME}-merger src/ship-routing-merger.cpp ${SRC_FILES})
 target_link_libraries(${PROJECT_NAME}-merger ${OSMIUM_PBF_LIBRARIES})
+
+add_executable(ch src/ch/dijkstra.cpp
+                src/ch/intermediate_graph.cpp
+                src/ch/node_contractor.cpp
+                src/ch/main.cpp
+                src/ch/graph_preprocessing.cpp
+                3rd-party/easyloggingpp/easylogging++.cc
+                src/graph.cpp
+                src/log.h
+        src/ch/valid_list.cpp)

@@ -199,7 +199,7 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
         edges.push_back({static_cast<EdgeId>(edges.size()), source, dest, distance});
     };
 
-    int r = 6371000; // m
+    unsigned int r = 6371000; // m
     int nProcessed = 0;
     for (auto& node: nodes)
     {
@@ -207,10 +207,10 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
         if (nProcessed % 500000 == 0)
             LOG(INFO) << "Connected " << nProcessed << " nodes.";
 
-        int southWestMinDist = INFINITY;
-        int southEastMinDist = INFINITY;
-        int northWestMinDist = INFINITY;
-        int northEastMinDist = INFINITY;
+        unsigned int southWestMinDist = UINT32_MAX;
+        unsigned int southEastMinDist = UINT32_MAX;
+        unsigned int northWestMinDist = UINT32_MAX;
+        unsigned int northEastMinDist = UINT32_MAX;
 
         std::optional<NodeId> southWest;
         std::optional<NodeId> southEast;
@@ -227,7 +227,7 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
             double longitude2 = candidateNeighbourNode.lon * M_PI / 180.0;
             double lonDifference = std::abs(longitude1 - longitude2);
 
-            int d = 2 * r * std::asin(std::sqrt(
+            unsigned int d = 2 * r * std::asin(std::sqrt(
                     std::pow(std::sin((latitude2 - latitude1) / 2), 2) +
                     std::cos(latitude1) * std::cos(latitude2) * std::pow(std::sin((longitude2 - longitude1) / 2), 2)
             ));

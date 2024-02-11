@@ -37,6 +37,7 @@ public:
     [[nodiscard]] EdgeId outgoingEdgesEndIndex(NodeId node) const;
 
     [[nodiscard]] int nodesCount() const;
+    [[nodiscard]] int edgesCount() const;
 
     void save(std::ofstream& stream) const;
     void load(std::fstream& stream);

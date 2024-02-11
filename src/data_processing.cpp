@@ -1,4 +1,4 @@
-#include "preprocessing.h"
+#include "data_processing.h"
 
 #include <osmium/io/pbf_input.hpp>
 #include <osmium/osm/entity.hpp>
@@ -14,7 +14,7 @@
 #include <fstream>
 
 
-namespace preprocessing {
+namespace utils {
 
 namespace {
     std::string kCoastlinesOSMPath = "coastlines/planet-coastlinespbf-cleaned.osm.pbf";

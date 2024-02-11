@@ -4,14 +4,14 @@
 #include <vector>
 #include <list>
 
-#include "preprocessing.h"
+#include "data_processing.h"
 
 
 struct Node;
 
 struct PrepEdge {
-    preprocessing::Point source;
-    preprocessing::Point dest;
+    utils::Point source;
+    utils::Point dest;
 };
 
 using Edges = std::vector<PrepEdge>;
@@ -22,7 +22,7 @@ class ColumnGrid {
 public:
     ColumnGrid();
 
-    void insert(const preprocessing::Coastline& coastline);
+    void insert(const utils::Coastline& coastline);
     [[nodiscard]] CoastlineEdges getCoastlineEdges(double lon) const;
 
 private:
@@ -39,13 +39,13 @@ class NodeGenerator {
 public:
     NodeGenerator() = default;
 
-    void setCoastlines(const preprocessing::Coastlines& coastlines);
+    void setCoastlines(const utils::Coastlines& coastlines);
     std::vector<Node> run(int nodesNum);
 
 private:
-    [[nodiscard]] static bool rayIntersectsEdge(const preprocessing::Point& point, const PrepEdge& edge);
-    static bool pointLiesWithinCoastline(const preprocessing::Point& point, const CoastlineEdges& coastlineEdges);
-    static preprocessing::Point getRandomPoint();
+    [[nodiscard]] static bool rayIntersectsEdge(const utils::Point& point, const PrepEdge& edge);
+    static bool pointLiesWithinCoastline(const utils::Point& point, const CoastlineEdges& coastlineEdges);
+    static utils::Point getRandomPoint();
 
     ColumnGrid _grid;
 };

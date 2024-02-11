@@ -13,7 +13,7 @@ namespace {
     const double kRadius = 6371000;
 }
 
-using namespace preprocessing;
+using namespace utils;
 
 ColumnGrid::ColumnGrid() {
     _nLonSegments = std::ceil(360.0 / kLonSegmentSize);

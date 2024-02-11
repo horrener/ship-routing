@@ -1,5 +1,5 @@
 #include "input_parser.h"
-#include "preprocessing.h"
+#include "data_processing.h"
 #include "log.h"
 #include "graph.h"
 #include "node_generator.h"
@@ -48,8 +48,8 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    preprocessing::Coastlines coastlines;
-    preprocessing::load_coastlines(coastlines, coastlinesFilename);
+    utils::Coastlines coastlines;
+    utils::load_coastlines(coastlines, coastlinesFilename);
 
     NodeGenerator generator;
     generator.setCoastlines(coastlines);
@@ -58,6 +58,9 @@ int main(int argc, char **argv) {
     NodeConnector connector;
     const auto edges = connector.run(nodes);
     Graph g(nodes, edges);
+
+    LOG(INFO) << "Graph generated\nNumber of nodes: " << g.nodesCount();
+    LOG(INFO) << "Number of edges: " << g.edgesCount();
 
     if (outputFilename.empty())
         outputFilename = kGraphPath;

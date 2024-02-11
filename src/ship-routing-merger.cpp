@@ -1,5 +1,5 @@
 #include "input_parser.h"
-#include "preprocessing.h"
+#include "data_processing.h"
 #include "log.h"
 
 #include <iostream>
@@ -29,8 +29,8 @@ int main(int argc, char **argv) {
     else
         outputFilename = outputFilenameCmd;
 
-    auto ways = preprocessing::read_pbf(filename);
-    const auto coastlines = preprocessing::merge_ways(ways);
+    auto ways = utils::read_pbf(filename);
+    const auto coastlines = utils::merge_ways(ways);
     save_coastlines(coastlines, outputFilename);
     return 0;
 }

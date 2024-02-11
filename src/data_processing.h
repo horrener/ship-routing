@@ -1,5 +1,5 @@
-#ifndef SHIP_ROUTING_PREPROCESSING_H
-#define SHIP_ROUTING_PREPROCESSING_H
+#ifndef SHIP_ROUTING_DATA_PROCESSING_H
+#define SHIP_ROUTING_DATA_PROCESSING_H
 
 #include <iomanip>
 #include <list>
@@ -8,7 +8,7 @@
 #include <osmium/handler.hpp>
 
 
-namespace preprocessing {
+namespace utils {
 
 struct Point {
     double lat;
@@ -52,4 +52,4 @@ void load_coastlines(Coastlines& coastlines, const std::string& loadPath = std::
 
 } // preprocessing
 
-#endif //SHIP_ROUTING_PREPROCESSING_H
+#endif //SHIP_ROUTING_DATA_PROCESSING_H

@@ -1,5 +1,5 @@
 #include "socket_server.h"
-#include "preprocessing.h"
+#include "data_processing.h"
 #include "node_connector.h"
 #include "dijkstra.h"
 
@@ -179,8 +179,8 @@ void SocketServer::onMessage(websocketpp::connection_hdl hdl,
 void SocketServer::loadCoastlines() {
     if (!_isCoastlinesLoaded)
     {
-        preprocessing::Coastlines coastlines;
-        preprocessing::load_coastlines(coastlines, _coastlinesPath);
+        utils::Coastlines coastlines;
+        utils::load_coastlines(coastlines, _coastlinesPath);
         _generator.setCoastlines(coastlines);
         _isCoastlinesLoaded = true;
     }
