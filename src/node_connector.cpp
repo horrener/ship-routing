@@ -197,6 +197,7 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
 
     auto addDest = [&edges](NodeId source, NodeId dest, unsigned int distance) {
         edges.push_back({static_cast<EdgeId>(edges.size()), source, dest, distance});
+        edges.push_back({static_cast<EdgeId>(edges.size()), dest, source, distance});
     };
 
     unsigned int r = 6371000; // m
@@ -268,6 +269,21 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
             addDest(node.id, northWest.value(), northWestMinDist);
         if (northEast.has_value())
             addDest(node.id, northEast.value(), northEastMinDist);
+    }
+
+    std::sort(edges.begin(), edges.end(), [](const Edge& edge1, const Edge& edge2) {
+        return edge1.from < edge2.from || (edge1.from == edge2.from && edge1.to < edge2.to);
+    });
+    edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
+    LOG(INFO) << edges.size();
+    for (int i = 0; i < edges.size(); ++i) {
+        if (i == edges.size() - 1)
+            continue;
+        if (edges[i].from == edges[i + 1].from && edges[i].to == edges[i + 1].to && edges[i].dist == edges[i + 1].dist)
+            LOG(INFO) << "DKF";
+        if (edges[i].from == edges[i + 1].from && edges[i].to == edges[i + 1].to)
+            LOG(INFO) << "DKF1";
+        //LOG(INFO) << edges[i].from << " " << edges[i].to << " " << edges[i].dist;
     }
 
     LOG(INFO) << "Node connection has finished.";

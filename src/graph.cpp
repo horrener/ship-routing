@@ -10,6 +10,11 @@ Graph::Graph(const std::vector<Node> &nodes, const std::vector<Edge> &edges) {
     setData(nodes, edges);
 }
 
+bool operator == (Edge const & left, Edge const & right)
+{
+    return (left.from == right.from) && (left.to == right.to);
+}
+
 void Graph::setData(const std::vector<Node> &nodes, const std::vector<Edge> &edges) {
     clear();
     _nodes = nodes;
@@ -17,9 +22,6 @@ void Graph::setData(const std::vector<Node> &nodes, const std::vector<Edge> &edg
 
     _offset.resize(_nodes.size() + 1, 0);
 
-    std::sort(_edges.begin(), _edges.end(), [](const Edge& edge1, const Edge& edge2) {
-        return edge1.from < edge2.from;
-    });
     for (int i = 0; i < _edges.size(); ++i)
         _edges[i].id = i;
     for (const auto& edge: _edges)

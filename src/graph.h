@@ -23,6 +23,7 @@ struct Edge {
     unsigned int dist;
 };
 
+bool operator == (Edge const & left, Edge const & right);
 
 class Graph {
 public:

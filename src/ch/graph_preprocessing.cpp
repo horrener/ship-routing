@@ -19,11 +19,11 @@ ch::GraphPreprocessing::GraphPreprocessing(::Graph *g)
 void ch::GraphPreprocessing::runContraction() {
     Rank currentRank = 1;
     // TODO: edges count is incorrect
+    // TODO: 0.01% goes to uncontracted core, to test
     while (_contractedNum < _nodesNum)
     {
 
         const auto I = getIndependentSet();
-        LOG(INFO) << I.size();
 
         struct ContractInfo {
             NodeId id;
@@ -44,11 +44,10 @@ void ch::GraphPreprocessing::runContraction() {
         for (auto& node: contractedNodes)
         {
             ++count;
-            /*if (count % 100 == 0)
-                LOG(INFO) << count;*/
+            if (count % 10000 == 0)
+                LOG(INFO) << count;
             contract(node.id, node.introducedShortcuts, currentRank);
         }
-
 
         for (auto& node: contractedNodes)
             node.relevance = node.introducedShortcuts.size() - _interGraph.getInOutEdgesCount(node.id);

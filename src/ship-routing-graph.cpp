@@ -59,7 +59,8 @@ int main(int argc, char **argv) {
     const auto edges = connector.run(nodes);
     Graph g(nodes, edges);
 
-    LOG(INFO) << "Graph generated\nNumber of nodes: " << g.nodesCount();
+    LOG(INFO) << "Graph generated";
+    LOG(INFO) << "Number of nodes: " << g.nodesCount();
     LOG(INFO) << "Number of edges: " << g.edgesCount();
 
     if (outputFilename.empty())

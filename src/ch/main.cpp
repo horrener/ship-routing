@@ -4,7 +4,7 @@
 
 
 namespace {
-    const std::string kGraphPath = "graph/graph.txt";
+    const std::string kGraphPath = "graph/.graph";
 }
 
 

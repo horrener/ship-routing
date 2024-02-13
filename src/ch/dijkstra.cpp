@@ -36,6 +36,7 @@ int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid,
     bool found = false;
     int count = 0;
     int countMin = 0;
+    unsigned int curDist = 0;
     _heap.push({0, source, source});
     while (!_heap.empty())
     {
@@ -49,6 +50,7 @@ int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid,
         if (element.distance >= getDist(element.node))
             continue;
 
+        curDist = element.distance;
         _dist[element.node] = element.distance;
         _validNodes.setValid(element.node);
 
@@ -71,7 +73,7 @@ int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid,
     }
     //LOG(INFO) << count << " " << countMin;
     if (count > 1000)
-        LOG(INFO) << count;
+        LOG(INFO) << count << " " << countMin << " " << _dist[dest] << " " << found << " " << curDist;
     return _dist[dest];
 }
 
