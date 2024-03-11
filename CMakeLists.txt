@@ -44,4 +44,5 @@ add_executable(ch src/ch/dijkstra.cpp
                 3rd-party/easyloggingpp/easylogging++.cc
                 src/graph.cpp
                 src/log.h
-        src/ch/valid_list.cpp)
+        src/ch/valid_list.cpp
+        src/ch/graph.cpp)

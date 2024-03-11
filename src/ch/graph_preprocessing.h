@@ -11,6 +11,13 @@ namespace ch {
 
 
 class GraphPreprocessing {
+
+    struct ContractInfo {
+        NodeId id;
+        std::vector<Edge> introducedShortcuts;
+        int relevance;
+    };
+
 public:
     explicit GraphPreprocessing(::Graph* g);
 
@@ -19,7 +26,8 @@ public:
 
 private:
     [[nodiscard]] std::vector<NodeId> getIndependentSet() const;
-    void contract(NodeId node, std::vector<Edge>& introducedShortcuts, Rank currentRank);
+    void contractChunk(std::vector<ContractInfo>& contractedNodes, int beginIndex, int endIndex, Rank currentRank);
+    void contract(Dijkstra& dijkstra, NodeId node, std::vector<Edge>& introducedShortcuts, Rank currentRank);
 
     ::Graph* _originalGraph;
     int _nodesNum;

@@ -12,47 +12,46 @@ namespace ch {
 Dijkstra::Dijkstra(IntermediateGraph* g)
         : _g(g)
         , _dist(_g->nodesCount())
+        , _visitedNodes(_g->nodesCount())
         , _prevRank(-1)
         , _prevSource(INVALID_NODE)
+        , _prevAvoid(INVALID_NODE)
         , _validNodes(_g->nodesCount()) {
-    reset();
-}
-
-void Dijkstra::reset() {
     clearPQ(_heap);
     _validNodes.invalidateAll();
 }
 
-int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Rank currentRank) {
-    if (currentRank != _prevRank || source != _prevSource)
-        reset();
+void Dijkstra::reset(NodeId source) {
+    clearPQ(_heap);
+    _validNodes.invalidateAll();
+    _validNodes.setValid(source);
+    _visitedNodes[source] = false;
+    _dist[source] = 0;
+    _heap.push({0, source, source});
+}
+
+unsigned int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Rank currentRank, unsigned int potentialShortcutDist) {
+    if (currentRank != _prevRank || source != _prevSource || avoid != _prevAvoid)
+        reset(source);
 
     _prevRank = currentRank;
     _prevSource = source;
+    _prevAvoid = avoid;
 
-    if (_validNodes.isValid(dest))
+    if (_validNodes.isValid(dest) && (_visitedNodes[dest] || _dist[dest] <= potentialShortcutDist))
         return _dist[dest];
 
     bool found = false;
-    int count = 0;
-    int countMin = 0;
-    unsigned int curDist = 0;
-    _heap.push({0, source, source});
+
     while (!_heap.empty())
     {
-        ++count;
-        if (!found)
-            ++countMin;
-
         const auto element = _heap.top();
+        if (element.distance > potentialShortcutDist)
+            break;
+
         _heap.pop();
-
-        if (element.distance >= getDist(element.node))
+        if (_visitedNodes[element.node])
             continue;
-
-        curDist = element.distance;
-        _dist[element.node] = element.distance;
-        _validNodes.setValid(element.node);
 
         for (const auto& edge: _g->getOutEdges(element.node))
         {
@@ -62,19 +61,26 @@ int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid,
             unsigned int alt = element.distance + edge.dist;
             if (alt < getDist(edge.to))
             {
+                _validNodes.setValid(edge.to);
+                _visitedNodes[edge.to] = false;
+                _dist[edge.to] = alt;
                 _heap.push({alt, edge.to, element.node});
-                if (edge.to == dest)
+                if (edge.to == dest && alt <= potentialShortcutDist)
                     found = true;
             }
         }
 
-        if (element.node == dest)
+        _visitedNodes[element.node] = true;
+
+        if (element.node == dest || found)
             break;
     }
-    //LOG(INFO) << count << " " << countMin;
-    if (count > 1000)
-        LOG(INFO) << count << " " << countMin << " " << _dist[dest] << " " << found << " " << curDist;
-    return _dist[dest];
+
+    /*if (currentRank > 35)
+        LOG(INFO) << count << " " << countMin;*/
+    /*if (count == 1)
+        LOG(INFO) << count << " " << countMin << " " << getDist(dest) << " " << found << " " << curDist;*/
+    return getDist(dest);
 }
 
 unsigned int Dijkstra::getDist(NodeId node) {

@@ -32,14 +32,17 @@ public:
     IntermediateGraph(int nodesNum, const std::vector<::Edge>& edges);
 
     void addEdge(const Edge& edge);
+    void addOrReplaceEdge(const Edge& edge);
     void disconnect(NodeId node);
 
     [[nodiscard]] const std::vector<Edge>& getOutEdges(NodeId id) const;
     [[nodiscard]] const std::vector<Edge>& getInEdges(NodeId id) const;
     [[nodiscard]] int getInOutEdgesCount(NodeId id) const;
     [[nodiscard]] int nodesCount() const;
+    [[nodiscard]] int edgesCount() const;
 
 private:
+    bool replaceEdge(const Edge& edge);
     void removeEdge(const Edge& edge);
     void removeInEdge(const Edge& edge);
     void removeOutEdge(const Edge& edge);

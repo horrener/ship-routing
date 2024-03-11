@@ -28,10 +28,10 @@ class Dijkstra {
 public:
     explicit Dijkstra(IntermediateGraph* g);
 
-    int findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Rank currentRank);
+    unsigned int findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Rank currentRank, unsigned int potentialShortcutDist);
 
 private:
-    void reset();
+    void reset(NodeId source);
     unsigned int getDist(NodeId node);
 
     template <class T, class S, class C>
@@ -43,6 +43,7 @@ private:
     std::priority_queue<HeapElement, std::vector<HeapElement>, CompareHeapElement> _heap;
 
     NodeId _prevSource;
+    NodeId _prevAvoid;
     Rank _prevRank;
 
     ValidList _validNodes;
