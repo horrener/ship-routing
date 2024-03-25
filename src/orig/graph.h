@@ -6,9 +6,8 @@
 #include <string>
 #include <fstream>
 
+#include "aliases.h"
 
-using NodeId = unsigned int;
-using EdgeId = unsigned int;
 
 struct Node {
     NodeId id;
@@ -20,7 +19,7 @@ struct Edge {
     EdgeId id;
     NodeId from;
     NodeId to;
-    unsigned int dist;
+    Distance dist;
 };
 
 bool operator == (Edge const & left, Edge const & right);

@@ -4,8 +4,9 @@
 #include <websocketpp/config/asio_no_tls.hpp>
 #include <websocketpp/server.hpp>
 
-#include "graph.h"
-#include "node_generator.h"
+#include "orig/graph.h"
+#include "preprocessing/node_generator.h"
+#include "ch/ch_graph.h"
 
 #include "nlohmann/json.hpp"
 
@@ -15,7 +16,7 @@ public:
     SocketServer();
     ~SocketServer();
 
-    void start(const std::string& graphPath, const std::string& coastlinesPath);
+    void start(const std::string& graphPath, const std::string& chGraphPath, const std::string& coastlinesPath);
     void stop();
 
 private:
@@ -30,6 +31,7 @@ private:
     std::vector<websocketpp::connection_hdl> _connections;
 
     Graph _g;
+    ch::CHGraph _chG;
 
     bool _isCoastlinesLoaded = false;
     NodeGenerator _generator;

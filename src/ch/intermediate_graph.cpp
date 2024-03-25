@@ -1,5 +1,5 @@
 #include "intermediate_graph.h"
-#include "../graph.h"
+#include "orig/graph.h"
 
 #include "easyloggingpp/easylogging++.h"
 
@@ -29,20 +29,9 @@ ch::IntermediateGraph::IntermediateGraph(int nodesNum, const std::vector<::Edge>
     }
 
     LOG(INFO) << "Init edges count: " << edgesCount();
-    /*int inEdgesCount = 0;
-    int outEdgesCount = 0;
-    for (const auto& inEdge_: _inEdges)
-        inEdgesCount += inEdge_.size();
-    for (const auto& outEdge_: _outEdges)
-        outEdgesCount += outEdge_.size();
-    LOG(INFO) << inEdgesCount / _inEdges.size() << " " << outEdgesCount / _outEdges.size();*/
 }
 
 void ch::IntermediateGraph::addEdge(const ch::Edge &edge) {
-    /*if (getInOutEdgesCount(edge.from) == 0)
-        LOG(ERROR) << "ZERO SOURCE";
-    if (getInOutEdgesCount(edge.to) == 0)
-        LOG(ERROR) << "ZERO TARGET";*/
     _outEdges[edge.from].push_back(edge);
     _inEdges[edge.to].push_back(edge);
 }
@@ -99,9 +88,6 @@ void ch::IntermediateGraph::removeEdgeImpl(std::vector<Edge>& edges, const ch::E
         return;
     }
 
-    /*int index = it - edges.begin();
-    std::swap(edges[index], edges.back());
-    edges.pop_back();*/
     edges.erase(it);
 }
 

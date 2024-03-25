@@ -1,6 +1,6 @@
-#include "input_parser.h"
+#include "tools/input_parser.h"
 #include "data_processing.h"
-#include "log.h"
+#include "tools/log.h"
 
 #include <iostream>
 
@@ -18,7 +18,7 @@ int main(int argc, char **argv) {
     }
     const std::string &filename = input.getCmdOption("--osm-file");
     if (filename.empty()){
-        std::cout << "No path provided to osm file.\n";
+        std::cerr << "No path provided to osm file.\n";
         return 1;
     }
 

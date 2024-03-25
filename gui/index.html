@@ -125,6 +125,11 @@
         background: #1297fc;
     }
 
+    select {
+        padding: 10px 20px;
+        border-radius:5px;
+    }
+
     #map { height: 100%; width: 100%; position: absolute; max-height: 100%; max-width: 100% }
 </style>
 <head>
@@ -136,15 +141,20 @@
     <div class="left-container">
         <label>Time:</label>
         <label id="timeLbl">0</label>
-        <label>ms</label>
+        <label id="timeUnit">ms</label>
     </div>
     <div class="center-container">
         <input type="radio" id="sourceBtn" name="group" onclick="switchCreatingNodeType(this)" value="source"/>
         <label for="sourceBtn" class="custom-radio">Set SOURCE</label>
         <input type="radio" id="destBtn" name="group" onclick="switchCreatingNodeType(this)" value="dest"/>
         <label for="destBtn" class="custom-radio">Set DEST</label>
-        <input type="button" id="runBtn" onclick="requestDijkstra()"/>
+        <input type="button" id="runBtn" onclick="requestPath()"/>
         <label for="runBtn" class="custom-radio">RUN</label>
+        <select id="method">
+            <option value="dijkstra">Simple Dijkstra</option>
+            <option value="ch">Contraction Hierarchies</option>
+            <option value="hl">Hub Labels</option>
+        </select>
     </div>
     <div class="right-container">
         <label for="nodesNum">Number of Nodes</label>

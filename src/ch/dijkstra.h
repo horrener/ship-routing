@@ -5,7 +5,7 @@
 #include <queue>
 
 #include "intermediate_graph.h"
-#include "valid_list.h"
+#include "tools/valid_list.h"
 
 
 namespace ch {
@@ -14,7 +14,7 @@ namespace ch {
 class Dijkstra {
 
     struct HeapElement {
-        unsigned int distance;
+        Distance distance;
         NodeId node;
         NodeId prev;
     };
@@ -28,23 +28,22 @@ class Dijkstra {
 public:
     explicit Dijkstra(IntermediateGraph* g);
 
-    unsigned int findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Rank currentRank, unsigned int potentialShortcutDist);
+    Distance findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Distance potentialShortcutDist);
 
 private:
     void reset(NodeId source);
-    unsigned int getDist(NodeId node);
+    Distance getDist(NodeId node);
 
     template <class T, class S, class C>
     void clearPQ(std::priority_queue<T, S, C>& q);
 
     IntermediateGraph* _g;
-    std::vector<unsigned int> _dist;
+    std::vector<Distance> _dist;
 
     std::priority_queue<HeapElement, std::vector<HeapElement>, CompareHeapElement> _heap;
 
     NodeId _prevSource;
     NodeId _prevAvoid;
-    Rank _prevRank;
 
     ValidList _validNodes;
     std::vector<bool> _visitedNodes;

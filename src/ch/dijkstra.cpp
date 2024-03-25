@@ -1,8 +1,5 @@
 #include "dijkstra.h"
 
-#include <cmath>
-#include <chrono>
-
 #include "easyloggingpp/easylogging++.h"
 
 
@@ -13,7 +10,6 @@ Dijkstra::Dijkstra(IntermediateGraph* g)
         : _g(g)
         , _dist(_g->nodesCount())
         , _visitedNodes(_g->nodesCount())
-        , _prevRank(-1)
         , _prevSource(INVALID_NODE)
         , _prevAvoid(INVALID_NODE)
         , _validNodes(_g->nodesCount()) {
@@ -30,11 +26,10 @@ void Dijkstra::reset(NodeId source) {
     _heap.push({0, source, source});
 }
 
-unsigned int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Rank currentRank, unsigned int potentialShortcutDist) {
-    if (currentRank != _prevRank || source != _prevSource || avoid != _prevAvoid)
+Distance Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, NodeId avoid, Distance potentialShortcutDist) {
+    if (source != _prevSource || avoid != _prevAvoid)
         reset(source);
 
-    _prevRank = currentRank;
     _prevSource = source;
     _prevAvoid = avoid;
 
@@ -58,7 +53,7 @@ unsigned int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, Node
             if (edge.to == avoid)
                 continue;
 
-            unsigned int alt = element.distance + edge.dist;
+            Distance alt = element.distance + edge.dist;
             if (alt < getDist(edge.to))
             {
                 _validNodes.setValid(edge.to);
@@ -76,18 +71,14 @@ unsigned int Dijkstra::findMinPathDistWithAvoid(NodeId source, NodeId dest, Node
             break;
     }
 
-    /*if (currentRank > 35)
-        LOG(INFO) << count << " " << countMin;*/
-    /*if (count == 1)
-        LOG(INFO) << count << " " << countMin << " " << getDist(dest) << " " << found << " " << curDist;*/
     return getDist(dest);
 }
 
-unsigned int Dijkstra::getDist(NodeId node) {
+Distance Dijkstra::getDist(NodeId node) {
     if (_validNodes.isValid(node))
         return _dist[node];
     else
-        return UINT32_MAX;
+        return INVALID_DIST;
 }
 
     template<class T, class S, class C>

@@ -1,8 +1,8 @@
-#include "input_parser.h"
-#include "data_processing.h"
-#include "log.h"
-#include "graph.h"
+#include "tools/input_parser.h"
+#include "preprocessing/data_processing.h"
+#include "tools/log.h"
 #include "dijkstra.h"
+#include "graph.h"
 
 #include <iostream>
 
@@ -28,9 +28,8 @@ void dijkstraBench(Graph* g1, int runsNum, long& avgTime) {
             destId = static_cast<int>(std::rand()) % g1->nodesCount();
         } while (sourceId == destId);
 
-        long time;
-        const auto path1 = dijkstra1.run(sourceId, destId, time, false);
-        timeSum += time;
+        const auto result = dijkstra1.run(sourceId, destId, false);
+        timeSum += result.getTime();
     }
 
     avgTime = timeSum / runsNum;
@@ -50,7 +49,7 @@ int main(int argc, char **argv) {
     }
     const std::string &graphFilename = input.getCmdOption("--graph-file");
     if (graphFilename.empty()){
-        std::cout << "No path provided to graph file.\n";
+        std::cerr << "No path provided to graph file.\n";
         return 1;
     }
 
@@ -60,7 +59,7 @@ int main(int argc, char **argv) {
     if (input.cmdOptionExists("--runs"))
         runsNum = std::stoi(input.getCmdOption("--runs"));
     if (runsNum < 1) {
-        std::cout << "The provided number of runNum is less than 1.\n";
+        std::cerr << "The provided number of runNum is less than 1.\n";
         return 1;
     }
 
@@ -70,7 +69,6 @@ int main(int argc, char **argv) {
 
     long avgTime;
     dijkstraBench(&g1, runsNum, avgTime);
-    using namespace std::chrono_literals;
 
     std::cout << "Average runs time: " << avgTime;
 

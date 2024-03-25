@@ -3,7 +3,7 @@
 
 #include <vector>
 
-#include "intermediate_graph.h"
+#include "aliases.h"
 
 
 namespace ch {

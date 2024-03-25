@@ -1,9 +1,9 @@
-#include "input_parser.h"
-#include "data_processing.h"
-#include "log.h"
+#include "tools/input_parser.h"
+#include "preprocessing/data_processing.h"
+#include "tools/log.h"
 #include "graph.h"
-#include "node_generator.h"
-#include "node_connector.h"
+#include "preprocessing/node_generator.h"
+#include "preprocessing/node_connector.h"
 
 #include <iostream>
 
@@ -27,7 +27,7 @@ int main(int argc, char **argv) {
     }
     const std::string &coastlinesFilename = input.getCmdOption("--coastlines-file");
     if (coastlinesFilename.empty()){
-        std::cout << "No path provided to coastlines file.\n";
+        std::cerr << "No path provided to coastlines file.\n";
         return 1;
     }
 
@@ -44,7 +44,7 @@ int main(int argc, char **argv) {
     if (input.cmdOptionExists("--nodes"))
         nodesNum = std::stoi(input.getCmdOption("--nodes"));
     if (nodesNum < 0) {
-        std::cout << "The provided number of nodes is negative.\n";
+        std::cerr << "The provided number of nodes is negative.\n";
         return 1;
     }
 

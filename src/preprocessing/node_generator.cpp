@@ -1,5 +1,5 @@
 #include "node_generator.h"
-#include "graph.h"
+#include "orig/graph.h"
 
 #include <cmath>
 #include <ctime>

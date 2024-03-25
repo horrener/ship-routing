@@ -1,5 +1,5 @@
 #include "node_connector.h"
-#include "graph.h"
+#include "orig/graph.h"
 
 #include <cmath>
 #include <algorithm>
@@ -195,12 +195,12 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
     for (auto& node: nodes)
         grid.insert(node);
 
-    auto addDest = [&edges](NodeId source, NodeId dest, unsigned int distance) {
+    auto addDest = [&edges](NodeId source, NodeId dest, Distance distance) {
         edges.push_back({static_cast<EdgeId>(edges.size()), source, dest, distance});
         edges.push_back({static_cast<EdgeId>(edges.size()), dest, source, distance});
     };
 
-    unsigned int r = 6371000; // m
+    Distance r = 6371000; // m
     int nProcessed = 0;
     for (auto& node: nodes)
     {
@@ -208,10 +208,10 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
         if (nProcessed % 500000 == 0)
             LOG(INFO) << "Connected " << nProcessed << " nodes.";
 
-        unsigned int southWestMinDist = UINT32_MAX;
-        unsigned int southEastMinDist = UINT32_MAX;
-        unsigned int northWestMinDist = UINT32_MAX;
-        unsigned int northEastMinDist = UINT32_MAX;
+        Distance southWestMinDist = INVALID_DIST;
+        Distance southEastMinDist = INVALID_DIST;
+        Distance northWestMinDist = INVALID_DIST;
+        Distance northEastMinDist = INVALID_DIST;
 
         std::optional<NodeId> southWest;
         std::optional<NodeId> southEast;
@@ -228,7 +228,7 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
             double longitude2 = candidateNeighbourNode.lon * M_PI / 180.0;
             double lonDifference = std::abs(longitude1 - longitude2);
 
-            unsigned int d = 2 * r * std::asin(std::sqrt(
+            Distance d = 2 * r * std::asin(std::sqrt(
                     std::pow(std::sin((latitude2 - latitude1) / 2), 2) +
                     std::cos(latitude1) * std::cos(latitude2) * std::pow(std::sin((longitude2 - longitude1) / 2), 2)
             ));
@@ -275,16 +275,6 @@ std::vector<Edge> NodeConnector::run(const std::vector<Node>& nodes) {
         return edge1.from < edge2.from || (edge1.from == edge2.from && edge1.to < edge2.to);
     });
     edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
-    LOG(INFO) << edges.size();
-    for (int i = 0; i < edges.size(); ++i) {
-        if (i == edges.size() - 1)
-            continue;
-        if (edges[i].from == edges[i + 1].from && edges[i].to == edges[i + 1].to && edges[i].dist == edges[i + 1].dist)
-            LOG(INFO) << "DKF";
-        if (edges[i].from == edges[i + 1].from && edges[i].to == edges[i + 1].to)
-            LOG(INFO) << "DKF1";
-        //LOG(INFO) << edges[i].from << " " << edges[i].to << " " << edges[i].dist;
-    }
 
     LOG(INFO) << "Node connection has finished.";
     return edges;

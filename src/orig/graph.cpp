@@ -113,7 +113,7 @@ void Graph::load(std::fstream &stream) {
         int dest = std::stoi(segment);
 
         std::getline(edgeDescStream, segment, ' ');
-        unsigned int distance = std::stoi(segment);
+        Distance distance = std::stoi(segment);
 
         edges.push_back({static_cast<EdgeId>(edges.size()), static_cast<NodeId>(source),
                          static_cast<NodeId>(dest), distance});

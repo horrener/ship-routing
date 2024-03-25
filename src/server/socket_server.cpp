@@ -1,7 +1,9 @@
 #include "socket_server.h"
-#include "data_processing.h"
-#include "node_connector.h"
-#include "dijkstra.h"
+#include "preprocessing/data_processing.h"
+#include "preprocessing/node_connector.h"
+#include "orig/dijkstra.h"
+#include "ch/bi_dijkstra.h"
+#include "query_result.h"
 
 #include "easyloggingpp/easylogging++.h"
 
@@ -38,7 +40,7 @@ SocketServer::~SocketServer() {
         stop();
 }
 
-void SocketServer::start(const std::string& graphPath, const std::string& coastlinesPath) {
+void SocketServer::start(const std::string& graphPath, const std::string& chGraphPath, const std::string& coastlinesPath) {
     LOG(INFO) << "Starting server...";
 
     _coastlinesPath = coastlinesPath;
@@ -47,6 +49,9 @@ void SocketServer::start(const std::string& graphPath, const std::string& coastl
     {
         std::fstream fstream(graphPath, std::ios_base::in);
         _g.load(fstream);
+
+        std::fstream chFstream(chGraphPath, std::ios_base::in);
+        _chG.load(chFstream);
     }
 
     if (_server.is_listening())
@@ -135,20 +140,55 @@ void SocketServer::onMessage(websocketpp::connection_hdl hdl,
             LOG(INFO) << "Sent graph.";
             _server.send(hdl, responseObj.dump(), msg->get_opcode());
         }
-        else if (request == "dijkstra")
+        else if (request == "path")
         {
             int sourceId = messageObj["sourceId"].get<int>();
             int destId = messageObj["destId"].get<int>();
-            LOG(INFO) << "Received a request to find path between nodes " << sourceId << " and " << destId;
+            const auto method = messageObj["method"].get<std::string>();
+            LOG(INFO) << "Received a request to find path between nodes " << sourceId << " and " << destId << " using " << method;
 
-            Dijkstra dijkstra(&_g);
-            long time;
-            const auto path = dijkstra.run(sourceId, destId, time);
+            QueryResult result;
+            std::vector<NodeId> nodesPath;
+            if (method == "dijkstra")
+            {
+                Dijkstra dijkstra(&_g);
+                result = dijkstra.run(sourceId, destId);
+
+                if (result.pathExists())
+                {
+                    const auto& edges = _g.edges();
+                    nodesPath.push_back(edges[result.getPath().front()].from);
+                    for (const auto& pathEdgeId: result.getPath())
+                        nodesPath.push_back(edges[pathEdgeId].to);
+                }
+            }
+            else if (method == "ch")
+            {
+                ch::BiDijkstra biDijkstra(&_chG);
+                result = biDijkstra.run(sourceId, destId);
+
+                if (result.pathExists())
+                {
+                    const auto& edges = _chG.edges();
+                    const auto path = result.getPath();
+                    nodesPath.push_back(edges[path.front()].from);
+                    for (int i = 1; i < path.size(); ++i)
+                        if (edges[path[i - 1]].to != edges[path[i]].from)
+                            nodesPath.push_back(edges[path[i]].from);
+                        else
+                            nodesPath.push_back(edges[path[i]].to);
+                }
+            }
+            else
+            {
+                LOG(ERROR) << "Given method: " << method << " is not recognized.";
+                return;
+            }
 
             json responseObj;
             responseObj["type"] = "path";
-            responseObj["path"] = path;
-            responseObj["time"] = time;
+            responseObj["path"] = nodesPath;
+            responseObj["time"] = result.getTime();
 
             _server.send(hdl, responseObj.dump(), msg->get_opcode());
             LOG(INFO) << "Sent dijkstra run results.";

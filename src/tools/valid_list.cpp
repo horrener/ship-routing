@@ -7,11 +7,11 @@ ch::ValidList::ValidList(int _numNodes) : _validFlag(1), _valids(_numNodes) {
     std::fill(_valids.begin(), _valids.end(), 0);
 }
 
-bool ch::ValidList::isValid(ch::NodeId node) const {
+bool ch::ValidList::isValid(NodeId node) const {
     return _valids[node] == _validFlag;
 }
 
-void ch::ValidList::setValid(ch::NodeId node) {
+void ch::ValidList::setValid(NodeId node) {
     _valids[node] = _validFlag;
 }
 

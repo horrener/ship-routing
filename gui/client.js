@@ -49,14 +49,15 @@ function processGraphNodes(nodes) {
     }
 }
 
-function requestDijkstra(e) {
+function requestPath(e) {
     if (sourceId === -1 || destId === -1)
         return;
 
     const obj = {};
-    obj.request = "dijkstra";
+    obj.request = "path";
     obj.sourceId = sourceId;
     obj.destId = destId;
+    obj.method = document.getElementById("method").value;
     socket.send(JSON.stringify(obj));
 }
 

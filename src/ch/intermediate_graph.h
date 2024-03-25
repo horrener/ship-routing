@@ -1,25 +1,19 @@
 #ifndef SHIP_ROUTING_INTERMEDIATE_H
 #define SHIP_ROUTING_INTERMEDIATE_H
 
-#define INVALID_EDGE (-1)
-#define INVALID_NODE (-1)
-
 #include <vector>
+#include "aliases.h"
 
 struct Edge;
 
 namespace ch {
-
-using NodeId = unsigned int;
-using EdgeId = unsigned int;
-using Rank = unsigned int;
 
 
 struct Edge {
     EdgeId id{};
     NodeId from{};
     NodeId to{};
-    unsigned int dist{};
+    Distance dist{};
 
     NodeId center = INVALID_NODE;
     EdgeId in = INVALID_EDGE;
