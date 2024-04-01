@@ -13,6 +13,7 @@ namespace ch {
 Contractor::Contractor(::Graph *g)
         : _originalGraph(g)
         , _contractedNum(0)
+        , _currentRank(1)
         , _nodesNum(g->nodesCount())
         , _ranks(g->nodesCount(), INVALID_RANK)
         , _isContracted(g->nodesCount(), false)
@@ -40,7 +41,7 @@ CHGraph *Contractor::getCHGraph() const {
 
 void Contractor::findShortcutsInParallel(std::vector<ContractInfo> &contractedNodes) {
     std::vector<ContractInfo> test(contractedNodes);
-    std::vector<std::thread> threads(14);
+    std::vector<std::thread> threads(7);
     int beginIndex, endIndex;
     int chunkSize = contractedNodes.size() / threads.size();
     for (std::size_t i = 0; i < threads.size(); ++i)

@@ -39,6 +39,7 @@ protected:
     ::Graph* _originalGraph;
     int _contractedNum;
     int _nodesNum;
+    int _currentRank;
     IntermediateGraph _interGraph;
 
     std::vector<Rank> _ranks;

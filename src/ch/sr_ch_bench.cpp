@@ -37,7 +37,7 @@ void dijkstraBench(ch::CHGraph* g, int runsNum, long& avgTime) {
 int main(int argc, char **argv) {
     setUpLogger();
 
-    int runsNum = 10000;
+    int runsNum = 100;
     InputParser input(argc, argv);
     if (input.cmdOptionExists("-h") || input.cmdOptionExists("--help")){
         std::cout << "Usage: ./sr-ch-bench --ch-graph-file file_path [options]\n\n";

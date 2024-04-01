@@ -147,6 +147,7 @@ void CHGraph::setData(int nodesNum, std::vector<Edge>& edges, const std::vector<
     _edgesById = std::move(edges);
     _ranks = ranks;
 
+
     _inOffset.resize(_nodesNum + 1, 0);
     _outOffset.resize(_nodesNum + 1, 0);
 

@@ -8,14 +8,22 @@
 
 namespace ch {
 
-IndependentSetContractor::IndependentSetContractor(::Graph *g) : Contractor(g) {
+IndependentSetContractor::IndependentSetContractor(::Graph *g)
+                        : Contractor(g)
+                        , _uncontractedCoreSize(30000) {
 }
 
 void IndependentSetContractor::run() {
-    Rank currentRank = 1;
-    int uncontractedCoreSize = 30000;
+    for (NodeId id = 0; id < _nodesNum; ++id)
+    {
+        if (_ranks[id] != _currentRank)
+            continue;
 
-    while (_contractedNum < (_nodesNum - uncontractedCoreSize))
+        _ranks[id] = INVALID_RANK;
+        _isContracted[id] = false;
+    }
+
+    while (_contractedNum < (_nodesNum - _uncontractedCoreSize))
     {
         const auto I = getIndependentSet();
 
@@ -37,11 +45,11 @@ void IndependentSetContractor::run() {
                       return left.relevance < right.relevance;
                   });
 
-        for (int i = 0; i < contractedNodes.size() / 2; ++i)
+        for (int i = 0; i < contractedNodes.size() / 3; ++i)
         {
             ++_contractedNum;
             _isContracted[contractedNodes[i].id] = true;
-            _ranks[contractedNodes[i].id] = currentRank;
+            _ranks[contractedNodes[i].id] = _currentRank;
 
             _interGraph.disconnect(contractedNodes[i].id);
 
@@ -53,8 +61,8 @@ void IndependentSetContractor::run() {
             }
         }
 
-        LOG(INFO) << "Shortcuts size: " << _shortcuts.size() << " Contracted num: " << _contractedNum << " Edges count: " << _interGraph.edgesCount() << " Current rank: " << currentRank;
-        ++currentRank;
+        LOG(INFO) << "Shortcuts size: " << _shortcuts.size() << " Contracted num: " << _contractedNum << " Edges count: " << _interGraph.edgesCount();
+        ++_currentRank;
     }
 
     for (NodeId id = 0; id < _nodesNum; ++id)
@@ -62,7 +70,7 @@ void IndependentSetContractor::run() {
         if (_isContracted[id])
             continue;
 
-        _ranks[id] = currentRank;
+        _ranks[id] = _currentRank;
         _isContracted[id] = true;
     }
 }
@@ -85,6 +93,10 @@ std::vector<NodeId> IndependentSetContractor::getIndependentSet() const {
     }
 
     return I;
+}
+
+void IndependentSetContractor::setUncontractedCoreSize(int uncontractedCoreSize) {
+    _uncontractedCoreSize = uncontractedCoreSize;
 }
 
 } // ch
