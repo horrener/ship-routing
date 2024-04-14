@@ -11,13 +11,14 @@ namespace {
     const std::string kGraphPath = "graph/.graph";
 }
 
-void dijkstraBench(Graph* g1, int runsNum, long& avgTime) {
+void dijkstraBench(Graph* g1, int runsNum, long& avgTime, int& avgPopped) {
     Dijkstra dijkstra1(g1);
 
     std::size_t seed = static_cast<unsigned>(std::time(nullptr));
     std::srand(seed);
 
     long timeSum = 0;
+    long poppedSum = 0;
     for (int i = 0; i < runsNum; ++i)
     {
         int sourceId;
@@ -30,9 +31,11 @@ void dijkstraBench(Graph* g1, int runsNum, long& avgTime) {
 
         const auto result = dijkstra1.run(sourceId, destId, false);
         timeSum += result.getTime();
+        poppedSum += result.getPoppedCount();
     }
 
     avgTime = timeSum / runsNum;
+    avgPopped = poppedSum / runsNum;
 }
 
 
@@ -67,10 +70,11 @@ int main(int argc, char **argv) {
     std::fstream fstream1(graphFilename, std::ios_base::in);
     g1.load(fstream1);
 
+    int avgPopped;
     long avgTime;
-    dijkstraBench(&g1, runsNum, avgTime);
+    dijkstraBench(&g1, runsNum, avgTime, avgPopped);
 
-    std::cout << "Average runs time: " << avgTime;
+    std::cout << "Average runs time: " << avgTime << " Average popped: " << avgPopped;
 
     return 0;
 }

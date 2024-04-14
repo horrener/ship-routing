@@ -20,7 +20,7 @@ namespace {
 
 bool validate(Dijkstra* dijkstra, ch::BiDijkstra* biDijkstra, NodeId source, NodeId target) {
     const auto origResult = dijkstra->run(source, target, false);
-    const auto chResult = biDijkstra->run(source, target, false);
+    const auto chResult = biDijkstra->run(source, target, true, false);
 
     if (origResult.getDist() != chResult.getDist())
     {

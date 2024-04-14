@@ -45,7 +45,7 @@ void IndependentSetContractor::run() {
                       return left.relevance < right.relevance;
                   });
 
-        for (int i = 0; i < contractedNodes.size() / 3; ++i)
+        for (int i = 0; i < contractedNodes.size() / 4; ++i)
         {
             ++_contractedNum;
             _isContracted[contractedNodes[i].id] = true;

@@ -27,7 +27,7 @@ void BiDijkstra::reset() {
     clearPQ(_heapBwd);
 }
 
-QueryResult BiDijkstra::run(NodeId source, NodeId dest, bool doLogging) {
+QueryResult BiDijkstra::run(NodeId source, NodeId dest, bool doStall, bool doLogging) {
     reset();
 
     if (doLogging)
@@ -61,19 +61,22 @@ QueryResult BiDijkstra::run(NodeId source, NodeId dest, bool doLogging) {
             _distFwd[element.node] = element.distance;
             _prevFwd[element.node] = element.prev;
 
-            bool stall = false;
-            EdgeId bwdBeginIndex = _g->inGoingEdgesBeginIndex(element.node);
-            EdgeId bwdEndIndex = _g->inGoingEdgesEndIndex(element.node);
-            for (EdgeId i = bwdBeginIndex; i < bwdEndIndex; ++i) {
-                if (_distFwd[inEdges[i]->from] != INVALID_DIST &&
-                    _distFwd[inEdges[i]->from] + inEdges[i]->dist < element.distance) {
-                    stall = true;
-                    break;
+            if (doStall)
+            {
+                bool stall = false;
+                EdgeId bwdBeginIndex = _g->inGoingEdgesBeginIndex(element.node);
+                EdgeId bwdEndIndex = _g->inGoingEdgesEndIndex(element.node);
+                for (EdgeId i = bwdBeginIndex; i < bwdEndIndex; ++i) {
+                    if (_distFwd[inEdges[i]->from] != INVALID_DIST &&
+                        _distFwd[inEdges[i]->from] + inEdges[i]->dist < element.distance) {
+                        stall = true;
+                        break;
+                    }
                 }
-            }
 
-            if (stall)
-                continue;
+                if (stall)
+                    continue;
+            }
 
             EdgeId beginIndex = _g->outGoingEdgesBeginIndex(element.node);
             EdgeId endIndex = _g->outGoingEdgesEndIndex(element.node);
@@ -112,19 +115,22 @@ QueryResult BiDijkstra::run(NodeId source, NodeId dest, bool doLogging) {
             _distBwd[element.node] = element.distance;
             _prevBwd[element.node] = element.prev;
 
-            bool stall = false;
-            EdgeId fwdBeginIndex = _g->outGoingEdgesBeginIndex(element.node);
-            EdgeId fwdEndIndex = _g->outGoingEdgesEndIndex(element.node);
-            for (EdgeId i = fwdBeginIndex; i < fwdEndIndex; ++i) {
-                if (_distBwd[outEdges[i]->to] != INVALID_DIST &&
-                    _distBwd[outEdges[i]->to] + outEdges[i]->dist < element.distance) {
-                    stall = true;
-                    break;
+            if (doStall)
+            {
+                bool stall = false;
+                EdgeId fwdBeginIndex = _g->outGoingEdgesBeginIndex(element.node);
+                EdgeId fwdEndIndex = _g->outGoingEdgesEndIndex(element.node);
+                for (EdgeId i = fwdBeginIndex; i < fwdEndIndex; ++i) {
+                    if (_distBwd[outEdges[i]->to] != INVALID_DIST &&
+                        _distBwd[outEdges[i]->to] + outEdges[i]->dist < element.distance) {
+                        stall = true;
+                        break;
+                    }
                 }
-            }
 
-            if (stall)
-                continue;
+                if (stall)
+                    continue;
+            }
 
             EdgeId beginIndex = _g->inGoingEdgesBeginIndex(element.node);
             EdgeId endIndex = _g->inGoingEdgesEndIndex(element.node);

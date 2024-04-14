@@ -86,9 +86,9 @@ void SingleContractor::run() {
             || _contractedNum % 10000 == 0 && _contractedNum > 3600000)
             LOG(INFO) << "Shortcuts size: " << _shortcuts.size() << " Contracted num: " << _contractedNum << " Edges count: " << _interGraph.edgesCount();
 
-        if (_contractedNum % 100000 == 0 && _contractedNum > 1000000
+        /*if (_contractedNum % 100000 == 0 && _contractedNum > 1000000
             || _contractedNum % 30000 == 0 && _contractedNum > 3600000)
-            refillQueue();
+            refillQueue();*/
     }
 }
 

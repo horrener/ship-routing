@@ -27,7 +27,7 @@ class BiDijkstra {
 public:
     explicit BiDijkstra(CHGraph* g);
 
-    QueryResult run(NodeId source, NodeId dest, bool doLogging = true);
+    QueryResult run(NodeId source, NodeId dest, bool doStall = true, bool doLogging = true);
 
 private:
     void reset();
